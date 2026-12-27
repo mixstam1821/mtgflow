@@ -21,8 +21,10 @@ flowchart LR
   AIRFLOW{{Airflow}} -.runs.-> CUBE & RAW & MARTS
 ```
 
-![case1](assets/mtgflow1.png)
-![case2](assets/mtgflow2.png)
+The DAGs in Airflow and the dashboard in Grafana, running the demo (synthetic data):
+
+![DAGs in Airflow](assets/mtgflow1.png)
+![Dashboard in Grafana](assets/mtgflow2.png)
 
 ## Start it (no account needed)
 
@@ -41,6 +43,10 @@ The first tables are ready a few minutes after the start.
 | Airflow | <http://localhost:8080> | the runs |
 | Grafana | <http://localhost:3000> | the dashboard (user `admin`, password in `.env`) |
 | SeaweedFS | <http://localhost:8888/buckets/mtg/> | the files (S3 server) |
+| Postgres | `localhost:5434` | the tables (database and user `mtg`, password in `.env`) |
+
+**"Address already in use"?** Another program has that port. Change it in `.env` (for example `AIRFLOW_PORT=8081`),
+then run `docker compose down` and `docker compose up -d`.
 
 ### Real data
 

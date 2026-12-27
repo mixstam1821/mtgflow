@@ -5,6 +5,7 @@
 #
 #   Airflow  http://localhost:8080     Files  http://localhost:8888     Grafana  http://localhost:3000
 #
+# Is a port already in use? Change it in .env (AIRFLOW_PORT, GRAFANA_PORT, ...), not here.
 # All ports are open only on this machine (127.0.0.1). Airflow has no login in this setup:
 # put it behind a login before you open it to a network.
 
@@ -74,7 +75,7 @@ services:
       AWS_ACCESS_KEY_ID: ${S3_KEY:?}
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET:?}
     volumes: ["s3:/data"]
-    ports: ["127.0.0.1:8333:8333", "127.0.0.1:8888:8888"] # S3, and a page to look at the files
+    ports: ["127.0.0.1:${S3_PORT:-8333}:8333", "127.0.0.1:${FILES_PORT:-8888}:8888"] # S3, and a page to look at the files
     healthcheck:
       test: ["CMD", "curl", "-sf", "http://127.0.0.1:8333/healthz"]
       interval: 5s
