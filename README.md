@@ -21,6 +21,9 @@ flowchart LR
   AIRFLOW{{Airflow}} -.runs.-> CUBE & RAW & MARTS
 ```
 
+![case1](assets/mtgflow1.png)
+![case2](assets/mtgflow2.png)
+
 ## Start it (no account needed)
 
 You need Docker with about 6 GB of memory.
