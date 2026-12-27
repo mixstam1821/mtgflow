@@ -1,0 +1,64 @@
+version: 2
+models:
+  - name: region_slots
+    description: One row per region and 10-minute slot.
+    columns:
+      - name: slot_time
+        data_tests:
+          - not_null
+          - relationships: { arguments: { to: ref('stg_slots'), field: slot_time } }
+      - name: bt_min_k
+        description: Coldest pixel of the region at 10.5 um, Kelvin.
+      - name: cold_fraction
+        description: Part of the region colder than cold_bt_k (240 K).
+      - name: deep_fraction
+        description: Part of the region colder than deep_bt_k (225 K).
+      - name: overshoot_fraction
+        description: Part colder than deep_bt_k where the 6.3 um channel is warmer than the 10.5 um channel.
+      - name: bt_min_change_10min
+        description: Change of bt_min_k since the slot before. Empty if that slot is missing.
+  - name: cold_cloud_events
+    description: Periods with very cold clouds over a region. Research indicator, not a weather warning.
+    columns:
+      - name: event_id
+        data_tests: [unique, not_null]
+      - name: duration_minutes
+        data_tests:
+          - between: { arguments: { min: 10, max: 100000 } }
+  - name: region_daily
+    description: One row per region and UTC day.
+  - name: pipeline_daily
+    description: Completeness, latency and download volume per UTC day.
+    columns:
+      - name: day
+        data_tests: [unique, not_null]
+      - name: completeness
+        data_tests:
+          - between: { arguments: { min: 0, max: 1 } }
+
+unit_tests:
+  - name: events_are_split_and_joined_correctly
+    description: >
+      A 20-minute break stays one event. A 40-minute break makes two. Another region is separate.
+    model: cold_cloud_events
+    given:
+      - input: ref('region_slots')
+        format: sql
+        rows: |
+          select region_id, region_id as region_name, ('2026-06-20 ' || t || '+00')::timestamptz as slot_time,
+                 bt as bt_min_k, 0.2::float8 as deep_fraction, o::float8 as overshoot_fraction,
+                 null::float8 as bt_min_change_10min, cold as has_cold_clouds
+          from (values
+              ('A', '10:00', 220.0, 0.0, true),
+              ('A', '10:10', 230.0, 0.0, false),
+              ('A', '10:20', 230.0, 0.0, false),
+              ('A', '10:30', 210.0, 0.1, true),
+              ('A', '11:20', 215.0, 0.0, true),
+              ('B', '10:10', 212.0, 0.0, true),
+              ('B', '13:00', 280.0, 0.0, false)
+          ) v (region_id, t, bt, o, cold)
+    expect:
+      rows:
+        - { event_id: A-20260620T1000, duration_minutes: 40, cold_slots: 2, coldest_bt_k: 210.0, has_overshooting_tops: true, is_ongoing: false }
+        - { event_id: A-20260620T1120, duration_minutes: 10, cold_slots: 1, coldest_bt_k: 215.0, has_overshooting_tops: false, is_ongoing: false }
+        - { event_id: B-20260620T1010, duration_minutes: 10, cold_slots: 1, coldest_bt_k: 212.0, has_overshooting_tops: false, is_ongoing: false }

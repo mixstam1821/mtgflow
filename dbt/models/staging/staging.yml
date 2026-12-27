@@ -1,0 +1,18 @@
+version: 2
+models:
+  - name: stg_slots
+    description: One row per processed 10-minute slot.
+    columns:
+      - name: slot_time
+        data_tests: [unique, not_null]
+  - name: stg_region_stats
+    description: Statistics per region and slot, without slots that have too few valid pixels.
+    columns:
+      - name: region_id
+        data_tests: [not_null]
+      - name: bt_min_k
+        data_tests:
+          - between: { arguments: { min: 160, max: 340 } }
+      - name: deep_fraction
+        data_tests:
+          - between: { arguments: { min: 0, max: 1 } }

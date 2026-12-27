@@ -1,0 +1,13 @@
+# The same environment variables as the Python code.
+mtgflow:
+  target: prod
+  outputs:
+    prod:
+      type: postgres
+      host: "{{ env_var('WAREHOUSE_HOST', 'localhost') }}"
+      port: "{{ env_var('WAREHOUSE_PORT', '5432') | int }}"
+      user: "{{ env_var('WAREHOUSE_USER', 'mtg') }}"
+      password: "{{ env_var('WAREHOUSE_PASSWORD', 'mtg') }}"
+      dbname: "{{ env_var('WAREHOUSE_DB', 'mtg') }}"
+      schema: public
+      threads: 4

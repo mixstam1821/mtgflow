@@ -1,0 +1,32 @@
+# Real data: Greece, from the EUMETSAT Data Store.
+
+[cube]
+store = "s3://mtg/greece.zarr"
+bbox = [19.0, 34.0, 30.0, 42.0]        # west, south, east, north
+channels = ["vis_06", "vis_08", "nir_16", "ir_38", "wv_63", "ir_105", "ir_123"]
+start = "yesterday"                    # first slot of the cube; backfills cannot go before it
+
+[lake]
+url = "s3://mtg/region_stats"          # Parquet files
+
+[source]
+type = "datastore"
+
+[ingest]
+latency_minutes = 20                   # a product is on the Data Store some minutes after the scan
+lookback_hours = 6                     # every run also fills gaps of the last 6 hours
+max_per_run = 12
+
+[thresholds]                           # Kelvin, brightness temperature at 10.5 um
+cold_bt_k = 240.0
+deep_bt_k = 225.0
+
+[operations]
+retention_days = 30                    # delete older slots from the cube; the statistics stay
+max_lag_minutes = 90
+min_completeness = 0.9
+
+[storage_options]
+endpoint_url = "${S3_ENDPOINT}"        # leave S3_ENDPOINT empty for AWS
+key = "${S3_KEY}"
+secret = "${S3_SECRET}"

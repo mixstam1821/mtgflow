@@ -1,0 +1,8 @@
+version: 2
+sources:
+  - name: raw
+    description: Written by the Python code (mtgflow process).
+    tables:
+      - name: regions
+      - name: slots
+      - name: region_stats

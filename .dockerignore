@@ -1,0 +1,12 @@
+*
+!pyproject.toml
+!README.md
+!LICENSE
+!src
+!config
+!dbt
+!dags
+**/__pycache__
+dbt/.user.yml
+dbt/target
+dbt/logs

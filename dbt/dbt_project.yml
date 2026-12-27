@@ -1,0 +1,29 @@
+name: mtgflow
+version: "0.1.0"
+config-version: 2
+profile: mtgflow
+
+model-paths: [models]
+macro-paths: [macros]
+test-paths: [tests]
+clean-targets: [target]
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  mtgflow:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table
+
+vars:
+  # A region has "cold clouds" in a slot when at least this part of it is colder than deep_bt_k.
+  min_deep_fraction: 0.05
+  # Slots with fewer valid pixels are ignored.
+  min_valid_fraction: 0.5
+  # Two cold periods belong to the same event if the break between them is not longer than this.
+  max_gap_minutes: 30

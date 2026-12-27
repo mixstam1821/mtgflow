@@ -1,0 +1,30 @@
+# Synthetic data (made by fcicube): no EUMETSAT account needed. Same steps, invented clouds.
+
+[cube]
+store = "s3://mtg/demo.zarr"
+bbox = [19.0, 34.0, 30.0, 42.0]
+channels = ["wv_63", "ir_105"]
+start = "yesterday"
+chunk = 64
+shard = 256
+
+[lake]
+url = "s3://mtg/demo_region_stats"
+
+[source]
+type = "demo"
+factor = 8                             # pixels 8 times larger than the real ones: small and fast
+
+[ingest]
+latency_minutes = 20
+lookback_hours = 6
+max_per_run = 12
+
+[operations]
+max_lag_minutes = 90
+min_completeness = 0.9
+
+[storage_options]
+endpoint_url = "${S3_ENDPOINT}"
+key = "${S3_KEY}"
+secret = "${S3_SECRET}"
