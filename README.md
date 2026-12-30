@@ -21,10 +21,9 @@ flowchart LR
   AIRFLOW{{Airflow}} -.runs.-> CUBE & RAW & MARTS
 ```
 
-The DAGs in Airflow and the dashboard in Grafana, running the demo (synthetic data):
+The DAGs in Airflow and the dashboard in Grafana, running with real data over Greece for 29th-30th of December 2026:
 
-![DAGs in Airflow](assets/mtgflow1.png)
-![Dashboard in Grafana](assets/mtgflow2.png)
+![DAGs in Airflow](assets/mfreal.png)
 
 ## Start it (no account needed)
 
